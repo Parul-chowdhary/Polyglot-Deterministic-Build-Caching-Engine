@@ -23,6 +23,12 @@ class SchedulerConfig:
     max_memory_mb: int = 4096
     keep_going: bool = False
 
+    def __post_init__(self) -> None:
+        if self.max_workers < 1:
+            raise ValueError("max_workers must be >= 1")
+        if self.max_memory_mb < 16:
+            raise ValueError("max_memory_mb must be >= 16")
+
 
 class DagScheduler:
     """Executes a BuildGraph concurrently using critical-path priority scheduling."""
