@@ -33,6 +33,19 @@ def _make_target(
 
 
 class TestDagAndScheduler(unittest.TestCase):
+    def test_scheduler_config_rejects_zero_workers(self) -> None:
+        with self.assertRaisesRegex(ValueError, "max_workers"):
+            SchedulerConfig(max_workers=0)
+
+    def test_scheduler_config_rejects_invalid_memory(self) -> None:
+        with self.assertRaisesRegex(ValueError, "max_memory_mb"):
+            SchedulerConfig(max_memory_mb=15)
+
+    def test_scheduler_config_accepts_valid_limits(self) -> None:
+        config = SchedulerConfig(max_workers=2, max_memory_mb=1024)
+        self.assertEqual(config.max_workers, 2)
+        self.assertEqual(config.max_memory_mb, 1024)
+
     def test_cycle_detection_reports_exact_cycle(self) -> None:
         targets = {
             "//a:one": _make_target("//a:one", ("//a:two",)),
